@@ -1,0 +1,66 @@
+rules_version = '2';
+
+// =====================================================================
+//  Paste this into Firebase console → Firestore Database → Rules → Publish.
+//  Replace PASTE_YOUR_ADMIN_UID with the UID shown on admin.html after you sign in
+//  (or from Authentication → Users). Add more UIDs to the list for more admins.
+//
+//  These rules are what actually stop duplicate votes. The website cannot
+//  get around them, even if someone edits the page in their browser.
+// =====================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid in ['PASTE_YOUR_ADMIN_UID'];
+    }
+
+    function election() {
+      return get(/databases/$(database)/documents/settings/election).data;
+    }
+
+    // Open/closed switch + list of valid candidate ids. Anyone can read it.
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // The voter list: one document per index number, holding that member's code.
+    // Never readable by the public, so codes cannot be stolen.
+    match /voters/{indexNo} {
+      allow read, write: if isAdmin();
+    }
+
+    // One ballot per index number (document ID = index number).
+    //  - only "create" is allowed, so a second vote with the same index is rejected
+    //  - the index must be on the voter list and the code must match
+    //  - voting must be open and the candidate must be valid
+    //  - must be written together with /voted/{indexNo} in the same batch
+    match /votes/{indexNo} {
+      allow read: if isAdmin();
+      allow create: if election().open == true
+        && exists(/databases/$(database)/documents/voters/$(indexNo))
+        && !exists(/databases/$(database)/documents/voted/$(indexNo))
+        && existsAfter(/databases/$(database)/documents/voted/$(indexNo))
+        && request.resource.data.keys().hasAll(['candidate', 'code', 'ts'])
+        && request.resource.data.keys().hasOnly(['candidate', 'code', 'ts'])
+        && request.resource.data.candidate in election().candidates
+        && request.resource.data.code == get(/databases/$(database)/documents/voters/$(indexNo)).data.code
+        && request.resource.data.ts == request.time;
+      allow update: if false;
+      allow delete: if isAdmin();   // only for the admin "reset" button
+    }
+
+    // Public "has this index voted?" marker. Holds NO candidate, so ballots stay secret.
+    match /voted/{indexNo} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if existsAfter(/databases/$(database)/documents/votes/$(indexNo))
+        && request.resource.data.keys().hasOnly(['ts'])
+        && request.resource.data.ts == request.time;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+  }
+}

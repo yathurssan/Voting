@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Election admin</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="admin.js"></script>
+</head>
+<body>
+  <header class="hero small">
+    <div class="wrap">
+      <p class="eyebrow">Admin panel</p>
+      <h1 id="title">Election admin</h1>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Sign in -->
+    <section id="loginCard" class="card">
+      <h2>Sign in</h2>
+      <form id="loginForm">
+        <label for="email">Admin email</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <p id="loginError" class="error" hidden></p>
+        <button class="btn primary block">Sign in</button>
+      </form>
+    </section>
+
+    <div id="panel" hidden>
+      <section class="card">
+        <div class="row between">
+          <div>
+            <p class="muted small-text">Signed in as <strong id="who"></strong></p>
+            <p class="muted small-text">Your UID: <code id="uid"></code></p>
+          </div>
+          <button id="logout" class="btn ghost">Sign out</button>
+        </div>
+        <p class="hint">Put this UID in <code>firestore.rules</code>. If the buttons below give "permission" errors, the UID in the rules doesn't match.</p>
+      </section>
+
+      <!-- 1. Voter list -->
+      <section class="card">
+        <h2><span class="num">1</span> Voter list</h2>
+        <p class="muted">Paste one index number per line. You can also paste <code>index,code</code> if you already have codes. A header row is skipped automatically.</p>
+        <textarea id="voterList" rows="8" spellcheck="false" placeholder="2023/FM/1&#10;2023/FM/2&#10;2024/FM/15"></textarea>
+        <p id="parseInfo" class="hint"></p>
+        <label class="check-row"><input type="checkbox" id="overwrite"> Replace codes for index numbers that are already uploaded</label>
+        <div class="row wrap-row">
+          <button id="uploadBtn" class="btn primary">Upload voter list</button>
+          <button id="printSlipsBtn" class="btn ghost">Print code slips</button>
+          <button id="downloadCodesBtn" class="btn ghost">Download voter codes (CSV)</button>
+        </div>
+        <p id="voterMsg" class="msg"></p>
+      </section>
+
+      <!-- 2. Open / close -->
+      <section class="card">
+        <h2><span class="num">2</span> Voting status</h2>
+        <p>Status: <strong id="openState">…</strong></p>
+        <p id="candWarn" class="warn-text" hidden></p>
+        <div class="row wrap-row">
+          <button id="openBtn" class="btn primary">Open voting</button>
+          <button id="closeBtn" class="btn ghost">Close voting</button>
+        </div>
+        <p class="hint">Opening also saves the candidate list from <code>config.js</code>. Don't change candidate ids after voting starts.</p>
+        <p id="settingsMsg" class="msg"></p>
+      </section>
+
+      <!-- 3. Results -->
+      <section class="card">
+        <div class="row between">
+          <h2><span class="num">3</span> Results</h2>
+          <button id="resultsBtn" class="btn ghost">Refresh</button>
+        </div>
+        <p id="turnout" class="muted"></p>
+        <div id="results" class="results"></div>
+        <button id="exportResultsBtn" class="btn ghost" hidden>Download results (CSV)</button>
+      </section>
+
+      <!-- 4. Reset -->
+      <section class="card danger">
+        <h2>Reset all votes</h2>
+        <p class="muted">Deletes every vote but keeps the voter list and codes. Use it after a test run. Type <strong>RESET</strong> to confirm.</p>
+        <div class="row">
+          <input id="resetConfirm" placeholder="RESET" autocomplete="off">
+          <button id="resetBtn" class="btn danger-btn">Delete all votes</button>
+        </div>
+        <p id="resetMsg" class="msg"></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

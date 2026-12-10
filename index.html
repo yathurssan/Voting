@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Election</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="vote.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Official ballot</p>
+      <h1 id="title">Election</h1>
+      <p id="subtitle" class="lede"></p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="status" class="banner loading">Checking whether voting is open…</div>
+
+    <form id="voteForm" novalidate>
+      <section class="card step">
+        <h2><span class="num">1</span> Verify yourself</h2>
+        <label for="index">Index number</label>
+        <input id="index" name="index" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+        <p id="indexHint" class="hint"></p>
+
+        <div id="codeField">
+          <label for="code">Voting code</label>
+          <input id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="8-character code">
+          <p class="hint">The private code sent to you. Don't share it with anyone.</p>
+        </div>
+      </section>
+
+      <section class="card step">
+        <h2><span class="num">2</span> Choose one candidate</h2>
+        <div id="candidates" class="candidates" role="radiogroup" aria-label="Candidates"></div>
+      </section>
+
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <button type="submit" id="submitBtn" class="btn primary block">Review my vote</button>
+      <p class="hint center">You can vote only once. A vote can't be changed after you submit it.</p>
+    </form>
+
+    <section id="done" class="card done" hidden>
+      <div class="check" aria-hidden="true">✓</div>
+      <h2>Your vote has been recorded</h2>
+      <p class="muted">Thank you for voting. This index number can't be used again.</p>
+      <dl class="receipt">
+        <dt>Index number</dt><dd id="doneIndex"></dd>
+        <dt>Time</dt><dd id="doneTime"></dd>
+      </dl>
+    </section>
+  </main>
+
+  <dialog id="confirm">
+    <form method="dialog" class="dialog-body">
+      <h2>Confirm your vote</h2>
+      <p>You are voting for</p>
+      <p class="big" id="confirmName"></p>
+      <p class="muted">with index number <strong id="confirmIndex"></strong></p>
+      <p class="warn-text">This is final and can't be changed.</p>
+      <div class="row">
+        <button value="cancel" class="btn ghost">Go back</button>
+        <button value="ok" id="confirmYes" class="btn primary">Submit vote</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="wrap foot">
+    <span>Each index number can vote once. The database checks this, so it can't be bypassed.</span>
+  </footer>
+</body>
+</html>
